@@ -17,6 +17,9 @@
 #   -c <cmdline | file>  Kernel cmdline, or location of file with kernel cmdline
 #                        (if begins with "/" or "."). Defaults to /proc/cmdline.
 #
+#   -d <file>            Location of Devicetree blob to embed as the .dtb section
+#                        (optional).
+#
 #   -k <version | file>  Kernel release ("uname -r" information), or location of
 #                        file with kernel release (if begins with "/" or ".").
 #                        This is optional on x86 and x86_64 (if not specified,
@@ -84,15 +87,17 @@ kver_x86() {
 
 # Defaults
 cmdline=/proc/cmdline
+dtb=/dev/null
 output=
 osrel=/etc/os-release
 splash=/dev/null
 efistub=
 kver=
 
-while getopts ':c:k:o:r:s:S:hV' OPT; do
+while getopts ':c:d:k:o:r:s:S:hV' OPT; do
 	case "$OPT" in
 		c) cmdline=$OPTARG;;
+		d) dtb=$OPTARG;;
 		k) kver=$OPTARG;;
 		o) output=$OPTARG;;
 		r) osrel=$OPTARG;;
@@ -173,7 +178,7 @@ test "$offset" -eq "$offset" 2>/dev/null \
 offset="$(next_offset 0 "$offset")"  # align offset
 
 objcopy_opts=''
-for section in uname osrel cmdline splash linux initrd; do
+for section in uname osrel cmdline dtb splash linux initrd; do
 	filename="$(getval "$section")"
 	[ "$filename" = '/dev/null' ] && continue
 
